@@ -1,0 +1,298 @@
+//Types:
+Str, Number, Char, Bool
+
+//Declarations:
+variable_name<type>;
+variable_name = expr;
+variable_name<type> = expr;
+
+//Explicit type
+number_value<Number> = 25.2;
+string_value<Str> = "Test";
+
+//Inferred type
+number_value = 25.2;
+string_value = "Test";
+
+//Input/Output:
+<output> "Some text or value or expression"; </output>
+<output get[expr_value_or_variable]/>
+<input set[variable] min=expr max=expr message="Ingrese su edad" invalid="Edad incorrecta"/>
+
+//Conditionals:
+<if (expr)>
+    // Statements block
+</if>
+<else>
+    // Statements block
+</else>
+
+//Cycles:
+//A cycle for a number of times:
+<loop times=expr>
+    <output get[index]/>
+</loop>
+//For a range
+<loop from=1 to=100 step=2>
+    <output get[index]/>
+</loop>
+//Into collections
+<loop item in items>
+    <output get[item.value]/>
+</loop>
+number = 0;
+<loop (number < 10)>
+    <output get[number]/>
+    number = number + 1;
+</loop>
+
+<loop>
+    // Infinite loop
+    <br/>
+</loop>
+
+<continue/>
+<return/>
+<return expr/>
+
+//Functions:
+<fn funcion_name<type> params=[a<Number>,b<Number>]>
+    <return a + b/>
+</fn>
+//Rules:
+- Las etiquetas se escriben en minúsculas.
+- Los tipos comienzan con mayúscula.
+- Las instrucciones simples terminan con ;.
+- Las etiquetas no necesitan ; después de su cierre.
+- Los bloques tienen etiquetas de apertura y cierre.
+- Las operaciones de una sola instrucción pueden utilizar />.
+- Los tipos se pueden inferir, pero el tipado sigue siendo estático.
+- Los atributos opcionales no deben escribirse cuando se utiliza su comportamiento predeterminado.
+- Los comentarios utilizan // y /* ... */.
+- <br/> y <continue/> solamente pueden utilizarse dentro de ciclos.
+- <return/> solamente puede utilizarse dentro de funciones sin tipo de retorno.
+- <return expr/> debe devolver un valor compatible con el tipo declarado.
+- Una función con tipo de retorno debe devolver un valor en todos sus caminos posibles de ejecución.
+
+Vocabulary = { Str, Number, Char, Bool, true, false, output, input, set, get, min, max, message, invalid, if, elif, else, loop, times, from, to, step, in, index, fn, params, return,br, continue}
+
+// Program
+Program ::= (Statement | Function)* EOF
+StatementList ::= Statement*
+
+// Types
+Type ::= STR_KEYWORD | NUMBER_KEYWORD | CHAR_KEYWORD | BOOL_KEYWORD
+
+// Identifiers
+Identifier ::= IDENTIFIER | MAX_ATTRIBUTE | MIN_ATTRIBUTE | GET_ATTRIBUTE
+             | SET_ATTRIBUTE | MESSAGE_ATTRIBUTE | INVALID_ATTRIBUTE
+             | TIMES_ATTRIBUTE | FROM_ATTRIBUTE | TO_ATTRIBUTE
+             | STEP_ATTRIBUTE | IN_ATTRIBUTE | PARAMS_ATTRIBUTE
+
+// Declarations and assignments
+Declaration ::= Identifier LTHAN Type MTHAN (EQUAL Expr)? SEMICOLON | Identifier LTHAN Type GREATER_EQUAL Expr SEMICOLON
+Assignment ::= Identifier EQUAL Expr SEMICOLON
+
+// Input and output
+Output ::= LTHAN OUTPUT_KEYWORD GET_ATTRIBUTE OBRACKET Expr CBRACKET SELF_CLOSING_TAG
+         | LTHAN OUTPUT_KEYWORD MTHAN Expr SEMICOLON CLOSING_TAG OUTPUT_KEYWORD MTHAN
+Input ::= LTHAN INPUT_KEYWORD InputAttribute* SELF_CLOSING_TAG
+InputAttribute ::= SET_ATTRIBUTE OBRACKET Identifier CBRACKET
+                 | MIN_ATTRIBUTE EQUAL AttributeValue
+                 | MAX_ATTRIBUTE EQUAL AttributeValue
+                 | MESSAGE_ATTRIBUTE EQUAL AttributeValue
+                 | INVALID_ATTRIBUTE EQUAL AttributeValue
+
+// Conditionals
+Condition ::= OPARENTHESIS Expr CPARENTHESIS
+If ::= LTHAN IF_KEYWORD Condition MTHAN StatementList CLOSING_TAG IF_KEYWORD MTHAN Elif* Else?
+Elif ::= LTHAN ELIF_KEYWORD Condition MTHAN StatementList CLOSING_TAG ELIF_KEYWORD MTHAN
+Else ::= LTHAN ELSE_KEYWORD MTHAN StatementList CLOSING_TAG ELSE_KEYWORD MTHAN
+
+// Loops
+Loop ::= LTHAN LOOP_KEYWORD LoopAttribute? MTHAN StatementList CLOSING_TAG LOOP_KEYWORD MTHAN
+LoopAttribute ::= Times | Range | CollectionRange | Condition
+Times ::= TIMES_ATTRIBUTE EQUAL AttributeValue
+Range ::= FROM_ATTRIBUTE EQUAL AttributeValue TO_ATTRIBUTE EQUAL AttributeValue (STEP_ATTRIBUTE EQUAL AttributeValue)?
+CollectionRange ::= Identifier IN_ATTRIBUTE AttributeValue
+
+// Functions
+Function ::= LTHAN FN_KEYWORD Identifier (LTHAN Type MTHAN)? Parameters? MTHAN StatementList CLOSING_TAG FN_KEYWORD MTHAN
+Parameters ::= PARAMS_ATTRIBUTE EQUAL OBRACKET ParameterList? CBRACKET
+ParameterList ::= Parameter (COMMA Parameter)*
+Parameter ::= Identifier LTHAN Type MTHAN
+FunctionCall ::= Identifier OPARENTHESIS ArgumentList? CPARENTHESIS
+
+// Control flow
+Return ::= LTHAN RETURN_KEYWORD Expr? SELF_CLOSING_TAG
+Break ::= LTHAN BR_KEYWORD SELF_CLOSING_TAG
+Continue ::= LTHAN CONTINUE_KEYWORD SELF_CLOSING_TAG
+
+// Expressions
+Expr ::= LogicalOr
+LogicalOr ::= LogicalAnd (OR LogicalAnd)*
+LogicalAnd ::= Equality (AND Equality)*
+Equality ::= Comparison ((EQUAL_EQUAL | NOT_EQUAL) Comparison)*
+Comparison ::= Additive ((LTHAN | MTHAN | LESS_EQUAL | GREATER_EQUAL) Additive)?
+Additive ::= Multiplicative ((PLUS | MINUS) Multiplicative)*
+Multiplicative ::= Unary ((ASTERISK | SLASH | PERCENT) Unary)*
+Unary ::= (PLUS | MINUS | NOT) Unary | Postfix
+Postfix ::= Primary PostfixPart*
+PostfixPart ::= DOT Identifier | OBRACKET Expr CBRACKET | OPARENTHESIS ArgumentList? CPARENTHESIS
+Primary ::= Literal | Identifier | INDEX_KEYWORD | OPARENTHESIS Expr CPARENTHESIS
+Literal ::= NUMBER_LITERAL | STRING | CHARACTER | TRUE_KEYWORD | FALSE_KEYWORD
+ArgumentList ::= Expr (COMMA Expr)*
+AttributeValue ::= Additive
+
+// Statements
+Statement ::= Declaration | Assignment | Output | Input | If | Loop | Return | Break | Continue | FunctionCall SEMICOLON
+
+// Arithmetic operators
++   = PLUS
+-   = MINUS
+*   = ASTERISK
+/   = SLASH
+%   = PERCENT
+
+// Comparison operators
+<   = LTHAN
+>   = MTHAN
+<=  = LESS_EQUAL
+>=  = GREATER_EQUAL
+==  = EQUAL_EQUAL
+!=  = NOT_EQUAL
+
+// Logical operators
+&&  = AND
+||  = OR
+!   = NOT
+
+// Assignment operators
+=   = EQUAL
+
+// Delimiters
+(   = OPARENTHESIS
+)   = CPARENTHESIS
+[   = OBRACKET
+]   = CBRACKET
+</  = CLOSING_TAG
+/>  = SELF_CLOSING_TAG
+;   = SEMICOLON
+,   = COMMA
+.   = DOT
+
+// Other tokens
+IDENTIFIER	[a-zA-Z_][a-zA-Z0-9_]*
+NUMBER_LITERAL	[0-9]+(\.[0-9]+)?
+STRING	"""([^""\\\r\n]\|\\[""\\nrt])*"""
+CHARACTER	'([^'\\\r\n]\|\\['\\nrt])'
+SPACE	[ \t\r\n]+
+LINE_COMMENT	//[^\r\n]*
+BLOCK_COMMENT	/\*([^*]\|\*+[^*/])*\*+/
+INVALID_TOKEN
+EOF
+
+//Project structure:
+LadonLang/
+├── LadonLang.sln
+├── README.md
+├── LICENSE
+├── .gitignore
+│
+├── docs/
+│   ├── Vocabulary.md
+│   ├── Grammar.ebnf
+│   ├── Specification.md
+│   └── automata/
+│       ├── Automaton.jff
+│       └── TransitionMatrix.xlsx
+│
+├── src/
+│   ├── LadonLang.Core/
+│   │   ├── LadonLang.Core.csproj
+│   │   │
+│   │   ├── Compilation/
+│   │   │   ├── Compiler.cs
+│   │   │   ├── CompilationOptions.cs
+│   │   │   └── CompilationResult.cs
+│   │   │
+│   │   ├── Lexical/
+│   │   │   ├── Lexer.cs
+│   │   │   ├── Token.cs
+│   │   │   ├── TokenType.cs
+│   │   │   ├── TransitionMatrix.csv
+│   │   │   └── Automaton.cs
+│   │   │
+│   │   ├── Syntax/
+│   │   │   ├── Parser.cs
+│   │   │   ├── SyntaxTree.cs
+│   │   │   ├── SyntaxNode.cs
+│   │   │   │
+│   │   │   ├── Parsing/
+│   │   │   │   ├── Expressions.cs
+│   │   │   │   ├── Declarations.cs
+│   │   │   │   ├── Statements.cs
+│   │   │   │   ├── Conditionals.cs
+│   │   │   │   ├── Loops.cs
+│   │   │   │   ├── Functions.cs
+│   │   │   │   └── IO.cs
+│   │   │   │
+│   │   │   └── Nodes/
+│   │   │       ├── Expressions/
+│   │   │       ├── Statements/
+│   │   │       └── ProgramNode.cs
+│   │   │
+│   │   ├── Semantics/
+│   │   │   ├── SemanticAnalyzer.cs
+│   │   │   ├── TypeChecker.cs
+│   │   │   ├── TypeInference.cs
+│   │   │   ├── Scope.cs
+│   │   │   ├── SymbolTable.cs
+│   │   │   ├── Types/
+│   │   │   └── Symbols/
+│   │   │
+│   │   ├── CodeGeneration/
+│   │   │   ├── ICodeGenerator.cs
+│   │   │   └── Cpp/
+│   │   │       ├── CppGenerator.cs
+│   │   │       ├── Expressions.cs
+│   │   │       ├── Statements.cs
+│   │   │       └── Functions.cs
+│   │   │
+│   │   ├── Diagnostics/
+│   │   │   ├── Diagnostic.cs
+│   │   │   ├── DiagnosticBag.cs
+│   │   │   ├── DiagnosticCode.cs
+│   │   │   └── DiagnosticSeverity.cs
+│   │   │
+│   │   └── Text/
+│   │       ├── SourceText.cs
+│   │       ├── SourcePosition.cs
+│   │       └── SourceSpan.cs
+│   │
+│   └── LadonLang.Cli/
+│       ├── LadonLang.Cli.csproj
+│       ├── Program.cs
+│       ├── Commands/
+│       │   ├── CompileCommand.cs
+│       │   ├── RunCommand.cs
+│       │   └── CheckCommand.cs
+│       └── Toolchain/
+│           ├── CppCompiler.cs
+│           └── ExecutableRunner.cs
+│
+├── tests/
+│   └── LadonLang.Tests/
+│       ├── LadonLang.Tests.csproj
+│       ├── Lexical/
+│       ├── Syntax/
+│       ├── Semantics/
+│       ├── CodeGeneration/
+│       └── Integration/
+│
+└── examples/
+    ├── hello.ll
+    ├── factorial.ll
+    ├── fibonacci.ll
+    ├── expressions.ll
+    └── loops.ll
